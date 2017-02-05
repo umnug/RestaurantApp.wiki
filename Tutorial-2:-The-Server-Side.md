@@ -1,0 +1,1 @@
+This next part is to set up the server. In the spirit of a more open asp.net this tutorial will be written with Visual Studio Code and the command line.
