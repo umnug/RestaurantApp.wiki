@@ -19,9 +19,10 @@ The following NuGets need to be installed for projects in the solution. Visual S
 * Plugin.Share
 * Propertychanged.Fody
 * Acr.UserDialogs
+* Newtonsoft.Json
 
 # 4. Pages and PageModels
-In the PCL project, Add a folder for `Pages` and `PageModels`. FreshMVVM Resolves the names of the pages by convention so this name is important. Pages should all be postfixed with `Page` and PageModels should be postfixed with `PageModel`. Add a class for each of the following page models and make them inherit from `FreshBasePageModel`:
+In the PCL project, Add a folder for `Pages` and `PageModels`. FreshMVVM Resolves the names of the pages by convention so this name is important. Pages should all be postfixed with `Page` and PageModels should be postfixed with `PageModel`. Add a class for each of the following page models and make them inherit from `FreshBasePageModel` and use the Fody attribute `[ImplementPropertyChanged]`:
 * ContactPageModel
 * GalleryPageModel
 * MapPageModel
