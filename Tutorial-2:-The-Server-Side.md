@@ -15,8 +15,13 @@ If you haven't done the previous tutorial, clone the repository now.
 
 First thing is to create a new project
 
-# First Run
+## First Run
 There are two different ways this can be run. One is directly with Kestrel, the new HTTP server. The other is IIS. IIS will cause issues allowing remote connections connect without some inconvenient workarounds. 
+
+Running this will bring up a page that returns `["value1","value2"]`. This is valid json and comes from the Values Controller.
+
+## Menu controller
+The next thing is to add the menu controller. Add a new class in the Controllers called Menu Controller.
 
 ## Extra Credit
 Add telementry with Azure Application Insights
