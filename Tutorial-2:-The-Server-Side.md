@@ -23,5 +23,13 @@ Running this will bring up a page that returns `["value1","value2"]`. This is va
 ## Menu controller
 The next thing is to add the menu controller. Add a new class in the Controllers called Menu Controller.
 
+## Menu Service
+```
+interface IMenuItemsService
+{
+    List<MenuItem> GetMenuItems();
+}
+```
+
 ## Extra Credit
 Add telementry with Azure Application Insights
