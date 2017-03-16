@@ -142,7 +142,10 @@ FreshIOC.Container.Register<IApiService, ApiService>();
 ```
 
 # Publish To Azure
-
+Login to portal.azure.com
+Create a SQL database
+Update the Path
+Add the migration
 ## Update Client Urls
 
 ## Extra Credit
