@@ -16,15 +16,44 @@ If you haven't done the previous tutorial, clone the repository now.
 
 First thing is to create a new project
 
-![](RestaurantApp/Images/2017 Asp Setup.png)
+![](https://github.com/umnug/RestaurantApp/raw/master/Images/2017%20New%20Project.png)
+
+![](https://github.com/umnug/RestaurantApp/raw/master/Images/2017%20Asp%20Setup.png)
 
 ## First Run
 There are two different ways this can be run. One is directly with Kestrel, the new HTTP server. The other is IIS. IIS will cause issues allowing remote connections connect without some inconvenient workarounds. 
 
-Running this will bring up a page that returns `["value1","value2"]`. This is valid json and comes from the Values Controller.
+![](https://github.com/umnug/RestaurantApp/raw/master/Images/Switch%20to%20Kestral.png)
+
+Running this will bring up a page that returns `["value1","value2"]`. This is valid json and comes from the Values Controller. Take note of the port that is used, it will be needed when the client is setup.
 
 ## Menu controller
 The next thing is to add the menu controller. Add a new class in the Controllers called Menu Controller.
+```   // This will become "/api/Menu" from reflection.
+    [Route("api/[controller]")]
+    public class MenuController : Controller
+    {
+        readonly IMenuItemsService menuItemService;
+
+        public MenuController(IMenuItemsService menuItemService)
+        {
+            this.menuItemService = menuItemService;
+        }
+        
+        [HttpGet]
+        public async Task<IEnumerable<MenuItem>> Get()
+        {
+            return await menuItemService.GetMenuItems();
+        }
+
+        // This is so we can populate some data
+        [HttpPost]
+        public async Task<IEnumerable<MenuItem>> Post([FromBody] List<MenuItem> items)
+        {
+            return await menuItemService.SaveMenuItems(items);
+        }
+    }
+```
 
 ## Menu Service
 ```
@@ -32,6 +61,32 @@ interface IMenuItemsService
 {
     List<MenuItem> GetMenuItems();
 }
+```
+
+```
+    public class MenuItemsService : IMenuItemsService
+    {
+        readonly RestaurantContext context;
+
+        public MenuItemsService(RestaurantContext context)
+        {
+            this.context = context;
+        }
+        
+        public async Task<List<MenuItem>> GetMenuItems()
+        {
+            return await context.MenuItems.ToListAsync();
+        }
+
+        public async Task<List<MenuItem>> SaveMenuItems(List<MenuItem> items)
+        {
+            context.AddRange(items);
+
+            await context.SaveChangesAsync();
+
+            return items;
+        }
+    }
 ```
 
 ## Add Entity Framework
@@ -146,11 +201,49 @@ FreshIOC.Container.Register<IApiService, ApiService>();
 # Publish To Azure
 Login to portal.azure.com
 Create a SQL database
-Update the Path
-Add the migration
-## Update Client Urls
+![](https://raw.githubusercontent.com/umnug/RestaurantApp/master/Images/SetupSql.png)
+![](https://raw.githubusercontent.com/umnug/RestaurantApp/master/Images/Show%20Connection%20String.png)
 
-## Extra Credit
+## AppSettings.json
+Add The connection String
+```
+  "ConnectionStrings": {
+    "RestaurantConnectionString": "Server=(localdb)\\mssqllocaldb;Database=RestaurantApp;Trusted_Connection=True;"
+  }
+```
+
+## Configuration
+Add The Data Context
+```
+        public void ConfigureServices(IServiceCollection services)
+        {
+            // Add framework services.
+            services.AddMvc();
+
+            services.AddTransient<IMenuItemsService, MenuItemsService>();
+
+            services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(Configuration.GetConnectionString("RestaurantConnectionString")));
+        }
+```
+Add the migration
+
+```
+In the configure menthod of startup add to get the migration to run automatically when saved.
+```
+            using (var scope = app.ApplicationServices.GetRequiredService<IServiceScopeFactory>().CreateScope())
+            {
+                scope.ServiceProvider.GetService<RestaurantContext>().Database.Migrate();
+            }
+```
+Publish
+![](https://raw.githubusercontent.com/umnug/RestaurantApp/master/Images/Publish%20Menu.png)
+![](https://raw.githubusercontent.com/umnug/RestaurantApp/master/Images/Publish%20with%20database.png)
+![](https://raw.githubusercontent.com/umnug/RestaurantApp/master/Images/Publish%20Button.png)
+
+## Update Client Urls
+Back in the Api Service, Update the base address to match where it was published on Azure
+
+# Extra Credit
 Add telemetry with Azure Application Insights
 Add pull to refresh
 Add Polly to retry if the request fails
