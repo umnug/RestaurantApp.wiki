@@ -16,6 +16,8 @@ If you haven't done the previous tutorial, clone the repository now.
 
 First thing is to create a new project
 
+![](RestaurantApp/Images/2017 Asp Setup.png)
+
 ## First Run
 There are two different ways this can be run. One is directly with Kestrel, the new HTTP server. The other is IIS. IIS will cause issues allowing remote connections connect without some inconvenient workarounds. 
 
