@@ -31,5 +31,38 @@ interface IMenuItemsService
 }
 ```
 
+## Add Entity Framework
+Nuget:
+* Microsoft.EntityFrameworkCore.SqlServer
+* Microsoft.EntityFrameworkCore.Tools
+
+### Set up the DataContext
+
+### Update the Service to use Entity Framework
+```
+    public class MenuItemsService : IMenuItemsService
+    {
+        readonly RestaurantContext context;
+
+        public MenuItemsService(RestaurantContext context)
+        {
+            this.context = context;
+        }
+        
+        public async Task<List<MenuItem>> GetMenuItems()
+        {
+            return await context.MenuItems.ToListAsync();
+        }
+
+        public async Task<List<MenuItem>> SaveMenuItems(List<MenuItem> items)
+        {
+            context.AddRange(items);
+
+            await context.SaveChangesAsync();
+
+            return items;
+        }
+    }
+```
 ## Extra Credit
-Add telementry with Azure Application Insights
+Add telemetry with Azure Application Insights
