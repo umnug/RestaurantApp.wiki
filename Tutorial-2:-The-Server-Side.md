@@ -1,5 +1,6 @@
 This next part is to set up the server. The server will send the menu and other information to the client.
 
+#Server
 ## Prerequisites (Any of the below)
 * Visual Studio 2017 with the .net core options installed.
 * Visual Studio 2015 with + .net Core (https://www.microsoft.com/net/core#windowsvs2015)
@@ -64,5 +65,87 @@ Nuget:
         }
     }
 ```
+
+# Client
+Nuget:
+* Refit 2.4.1 (The version is important. Refit 3 is dependant on .netstandard which we aren't using here)
+
+## IApiDefs
+```
+    interface IApiDefs
+    {
+        [Get("/api/menu")]
+        Task<List<MenuItem>> GetMenuItems();
+    }
+```
+
+
+
+## IApiService
+```
+    public interface IApiService
+    {
+        Task<List<MenuItem>> GetMenuItems();
+    }
+```
+
+## ApiService
+```
+    public class ApiService : IApiService
+    {
+        IApiDefs api;
+
+        public ApiService()
+        {
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("http://10.0.2.2:8915") // Android loopback
+                //BaseAddress = new Uri("http://localhost:8915") // UWP Friendly
+            };
+
+            api = RestService.For<IApiDefs>(client);
+        }
+
+        public async Task<List<MenuItem>> GetMenuItems()
+        {
+            return await api.GetMenuItems();
+        }
+    }
+```
+
+## Register IOC
+App.xaml.cs constructor
+```
+FreshIOC.Container.Register<IApiService, ApiService>();
+```
+
+## MenuPageModel
+```
+    class MenuPageModel : FreshBasePageModel
+    {
+        readonly IApiService apiService;
+
+        public List<MenuItem> MenuItems { get; set; }
+
+        public MenuPageModel(IApiService apiService)
+        {
+            this.apiService = apiService;
+        }
+
+        public async override void Init(object initData)
+        {
+            base.Init(initData);
+
+            MenuItems = await apiService.GetMenuItems();
+        }
+    }
+```
+
+# Publish To Azure
+
+## Update Client Urls
+
 ## Extra Credit
 Add telemetry with Azure Application Insights
+Add pull to refresh
+Add Polly to retry if the request fails
