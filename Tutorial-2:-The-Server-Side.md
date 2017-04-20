@@ -12,7 +12,7 @@ This guide is being written for Visual Studio 2015 and 2017.
 We are going to be hosting this on Azure so you need an account there. With Visual Studio developer essentials you can get $25 of free Azure credits each month for a year. This project will only use $5 of that per month.
 
 ## Getting Started
-If you haven't done the previous tutorial, clone the repository now.
+If you haven't done the previous tutorial, clone the repository now.[Tutorial 1 Code](https://github.com/umnug/RestaurantApp/releases/tag/Tutorial_1)
 
 First thing is to create a new project named RestaurantApiServer
 
